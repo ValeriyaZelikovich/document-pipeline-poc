@@ -224,7 +224,7 @@ Tracks:
 
 ### Tokens
 
-Each token stored individually with:
+Each token stored  individually with:
 - classification  
 - status  
 - metadata  
@@ -242,11 +242,32 @@ Supports:
 
 ```mermaid
 flowchart TD
-    Client --> API
-    API --> DB
-    API --> ExtractionQueue
-    ExtractionQueue --> NLP
+    Client[Client / UI] --> API[API / Orchestrator Service]
+
+    API --> DB[(PostgreSQL Database)]
+    API --> Blob[(Blob Storage)]
+    API --> EQ[Extraction Queue]
+
+    EQ --> NLP[NLP Service / Worker]
+
+    NLP --> Blob
     NLP --> DB
-    NLP --> ClassificationQueue
-    ClassificationQueue --> LLMWorkers
-    LLMWorkers --> DB
+    NLP --> CQ[Classification Queue]
+
+    CQ --> LLM1[LLM Worker 1]
+    CQ --> LLM2[LLM Worker 2]
+    CQ --> LLMN[LLM Worker N]
+
+    LLM1 --> LLMAPI[External LLM API]
+    LLM2 --> LLMAPI
+    LLMN --> LLMAPI
+
+    LLM1 --> DB
+    LLM2 --> DB
+    LLMN --> DB
+
+    Client --> REST[REST API]
+    REST --> DB
+
+    Blob -. stores original documents .- API
+    Blob -. optional legacy tokens.json .- NLP
