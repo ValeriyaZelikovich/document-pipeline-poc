@@ -242,6 +242,7 @@ Supports:
 
 ```mermaid
 flowchart TD
+
     Client[Client / UI] --> API[API / Orchestrator Service]
 
     API --> DB[(PostgreSQL Database)]
@@ -268,6 +269,3 @@ flowchart TD
 
     Client --> REST[REST API]
     REST --> DB
-
-    Blob -. stores original documents .- API
-    Blob -. optional legacy tokens.json .- NLP
